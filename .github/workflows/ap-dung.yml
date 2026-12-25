@@ -1,0 +1,25 @@
+name: Áp dụng bản 2.0.1 vào nhánh
+# Dùng một lần để giải nén bản mới vào nhánh. Xóa file này trước khi merge.
+on:
+  push:
+    branches: [release-2.0.1]
+    paths: [release.zip]
+permissions:
+  contents: write
+jobs:
+  ap-dung:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Kiểm tra gói rồi giải nén
+        run: |
+          set -euo pipefail
+          echo "927a3d9c46400856a8fb45ecb54a51909618222121e0291b5340c896d1dd7e59  release.zip" | sha256sum -c -
+          unzip -qo release.zip
+          git rm -q --cached release.zip
+          rm -f release.zip
+          git add -A
+          git config user.name "TQA MCVN"
+          git config user.email "noreply@teamqamcvn.com"
+          git commit -m "Bản 2.0.1: trang chủ vừa một màn, bạn đồng hành không che nút"
+          git push
