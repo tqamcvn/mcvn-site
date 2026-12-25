@@ -1,0 +1,9 @@
+/* Khung chung: khóa trang đến khi biết quyền, và hộp thoại hệ thống. */
+.tqa-locked body { visibility: hidden; }
+.tqa-dialog { position: fixed; inset: 0; margin: auto; height: fit-content; width: min(420px, calc(100% - 32px)); max-height: calc(100dvh - 32px); overflow: auto; border: 1px solid #dbe2ec; border-radius: 18px; padding: 26px; background: #fff; color: #17233c; font: 15px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; box-shadow: 0 24px 80px rgba(15, 23, 42, .28); visibility: visible; }
+.tqa-dialog::backdrop { background: rgba(15, 23, 42, .5); }
+.tqa-dialog h2 { font-size: 19px; line-height: 1.4; margin: 0 0 10px; }
+.tqa-dialog p { margin: 0 0 20px; }
+.tqa-dialog button { min-height: 44px; padding: 10px 22px; border: 0; border-radius: 12px; background: #1558b0; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.tqa-dialog button:focus-visible { outline: 3px solid #1558b0; outline-offset: 3px; }
+.theme-dark .tqa-dialog, .dark .tqa-dialog { background: #19263b; color: #f4f7ff; border-color: #33425c; }

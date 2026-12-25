@@ -23,13 +23,15 @@
   const pet=root.querySelector('.pet'), bubble=root.querySelector('.bubble'), message=root.querySelector('p');
   // Keep the pet's anchor stable when its message opens or grows.
   const moveStyle=document.createElement('style');
-  moveStyle.textContent=':host{width:140px;height:140px}.pet{touch-action:none;user-select:none;cursor:grab}.pet.dragging{cursor:grabbing;animation:none}.bubble{position:fixed;margin:0;overflow-y:auto;overscroll-behavior:contain}';
+  moveStyle.textContent=':host{width:140px;height:140px}@media(max-width:700px){:host,.pet{width:92px;height:92px}}.pet{touch-action:none;user-select:none;cursor:grab}.pet.dragging{cursor:grabbing;animation:none}.bubble{position:fixed;margin:0;overflow-y:auto;overscroll-behavior:contain}';
   root.append(moveStyle);
   pet.title='Kéo để di chuyển · Bấm để trò chuyện · Phím mũi tên để di chuyển';
   pet.setAttribute('aria-label','Đèn nhỏ: bấm để trò chuyện, kéo hoặc dùng phím mũi tên để di chuyển');
-  let position=null, drag=null, suppressClick=false;
+  let anchor=null, drag=null, suppressClick=false;
+  const compact=window.matchMedia('(max-width:700px)');
+  const size=()=>compact.matches?92:140;
   function bounds(){return {width:document.documentElement.clientWidth,height:document.documentElement.clientHeight};}
-  function clampPosition(x,y,width,height){return {x:Math.max(0,Math.min(x,Math.max(0,width-140))),y:Math.max(0,Math.min(y,Math.max(0,height-140)))};}
+  function clampPosition(x,y,width,height){return {x:Math.max(0,Math.min(x,Math.max(0,width-size()))),y:Math.max(0,Math.min(y,Math.max(0,height-size())))};}
   function placeBubble(){
     if(bubble.hidden)return;
     const {width,height}=bounds(),r=host.getBoundingClientRect();
@@ -41,12 +43,26 @@
     bubble.style.top=`${y}px`;
   }
   function moveTo(x,y){
-    const {width,height}=bounds();position=clampPosition(x,y,width,height);
+    const {width,height}=bounds(),position=clampPosition(x,y,width,height);
     host.style.left=`${position.x}px`;host.style.top=`${position.y}px`;
     host.style.right='auto';host.style.bottom='auto';placeBubble();
   }
-  function savePosition(){try{localStorage.setItem('lantern-position',JSON.stringify(position));}catch{}}
-  try{const saved=JSON.parse(localStorage.getItem('lantern-position')||'null');if(saved&&Number.isFinite(saved.x)&&Number.isFinite(saved.y))moveTo(saved.x,saved.y);}catch{}
+  // Nhớ khoảng cách tới góc gần nhất thay vì toạ độ tuyệt đối: đổi cỡ cửa sổ, nhân vật vẫn ở đúng góc chứ không trôi vào giữa trang.
+  function savePosition(){
+    const {width,height}=bounds(),r=host.getBoundingClientRect(),right=width-r.right,bottom=height-r.bottom;
+    anchor={h:right<=r.left?'right':'left',v:bottom<=r.top?'bottom':'top',dx:Math.max(0,Math.min(right,r.left)),dy:Math.max(0,Math.min(bottom,r.top))};
+    try{localStorage.setItem('lantern-anchor',JSON.stringify(anchor));}catch{}
+  }
+  function restorePosition(){
+    if(!anchor)return;
+    const {width,height}=bounds();
+    moveTo(anchor.h==='right'?width-size()-anchor.dx:anchor.dx,anchor.v==='bottom'?height-size()-anchor.dy:anchor.dy);
+  }
+  try{
+    localStorage.removeItem('lantern-position');
+    const saved=JSON.parse(localStorage.getItem('lantern-anchor')||'null');
+    if(saved&&Number.isFinite(saved.dx)&&Number.isFinite(saved.dy)){anchor=saved;restorePosition();}
+  }catch{}
   pet.addEventListener('pointerdown',e=>{
     if(!e.isPrimary||e.button!==0)return;
     suppressClick=false;
@@ -78,7 +94,7 @@
     const r=host.getBoundingClientRect(),step=e.shiftKey?30:10,[dx,dy]=offsets[e.key];
     moveTo(r.left+dx*step,r.top+dy*step);savePosition();
   });
-  window.addEventListener('resize',()=>{if(position)moveTo(position.x,position.y);else placeBubble();});
+  window.addEventListener('resize',()=>{if(anchor)restorePosition();else placeBubble();});
   new ResizeObserver(placeBubble).observe(bubble);
   new MutationObserver(placeBubble).observe(bubble,{attributes:true,attributeFilter:['hidden']});
   const mascots={lantern:'Đèn nhỏ',raccoon:'Gấu mèo',fox:'Cáo nhỏ',sloth:'Bạn lười',bunny:'Thỏ nhỏ',sheep:'Cừu nhỏ',wizard:'Phù thủy',cube:'Robot Cube',pug:'Cún Pug',glasses:'Bạn kính',ballerina:'Ballerina',cap:'Bạn mũ đỏ',kamran:'Kamran',hamster:'Hamster',skater:'Skater'};
@@ -146,7 +162,7 @@
     ['Drink water','Tiếp nước cho bạn nhỏ chăm chỉ nào 💧 Uống vài ngụm nước, thả lỏng một chút rồi mình cùng làm tiếp nhé.',1],
     ['Stretch','Thả lỏng đôi vai đang gánh nhiều việc nha 🌿 Duỗi tay, vươn vai nhẹ nhàng trong mức thoải mái. Không cần cố quá đâu!',2],
     ['Take a walk','Đi vài bước cùng mình nhé 🐾 Nếu thuận tiện, đứng dậy và đi lại một chút. Một khoảng nghỉ nhỏ để quay lại nhẹ nhõm hơn.',2],
-    ['Focus session complete','Bạn vừa hoàn thành một phiên tập trung rồi! ✨ Từng chút cố gắng đều đáng ghi nhận. Nghỉ một lát và tự khen mình nhé.',4],
+    ['Focus session complete','Bạn vừa hoàn thành một phiên tập trung rồi! ✨ Từng chút nỗ lực đều đáng ghi nhận. Nghỉ một lát và tự khen mình nhé.',4],
     ['Short break is over','Hết giờ nghỉ ngắn rồi nè 🌱 Mình bắt đầu lại bằng một việc nhỏ thôi nhé. Khi bạn sẵn sàng, mình ở đây!',0],
     ['Long break is over','Đã đến lúc quay lại rồi ☀️ Chọn một việc quan trọng nhất và làm theo nhịp của bạn nhé.',0],
     ['Meditate is over','Khoảng lặng vừa khép lại rồi 🌿 Hít thở tự nhiên, cảm nhận mình đang ở đây và trở lại thật nhẹ nhàng nhé.',5]

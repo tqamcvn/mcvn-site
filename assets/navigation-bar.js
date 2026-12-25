@@ -8,18 +8,6 @@
   const settingsModal = document.getElementById('settings-view');
   if (settingsModal) document.body.append(settingsModal);
   sidebar.setAttribute('aria-label', 'Điều hướng chính');
-  sidebar.querySelectorAll('.nav-group-head').forEach(head => {
-    head.setAttribute('role', 'button');
-    head.tabIndex = 0;
-    head.addEventListener('keydown', e => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); head.click(); }
-    });
-  });
-  if (location.pathname === '/navigation-preview') {
-    document.getElementById('sb-toggle').addEventListener('click', () => {
-      document.body.classList.toggle('sb-collapsed');
-    });
-  }
   const sync = () => sidebar.querySelectorAll('.nav-item').forEach(link => {
     if (link.classList.contains('active')) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
@@ -142,6 +130,19 @@
     button.addEventListener('click',()=>select(index)); nav.append(button);
     if(group[3]) { group[3].classList.add('mac-settings-panel'); main.append(group[3]); }
   });
+  // Thanh menu nhỏ và điện thoại không có nút đăng xuất, nên luôn có một nút ở đây.
+  const exit = document.createElement('div'); exit.className = 'mac-settings-exit';
+  const signOut = document.createElement('button'); signOut.type = 'button';
+  const version = document.createElement('small');
+  signOut.addEventListener('click', () => window.TQADashboard?.logout());
+  exit.append(signOut, version); rail.append(exit);
+  function syncExit() {
+    const en = document.documentElement.lang === 'en';
+    signOut.textContent = en ? 'Sign out' : 'Đăng xuất';
+    version.textContent = (en ? 'Version ' : 'Phiên bản ') + window.TQA_CONFIG.version;
+  }
+  new MutationObserver(syncExit).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  syncExit();
   dialog.append(rail,main);
   document.querySelector('.user-chip').addEventListener('click',()=>select(0));
   new MutationObserver(() => {
@@ -194,6 +195,6 @@
   });
   window.addEventListener('storage',e => { if(e.key === visibilityKey) applyCompanionVisibility(e.newValue === 'true'); });
   const tourScript = document.createElement('script');
-  tourScript.src = '/assets/interface-tour.js?v=20261007-2';
+  tourScript.src = '/assets/interface-tour.js?v=2.0.0';
   document.body.append(tourScript);
 })();
