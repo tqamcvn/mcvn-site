@@ -4,7 +4,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var ROLES = ['Member', 'OM', 'Assistant OM', 'Supervisor', 'Teamlead', 'Senior Support', 'Senior', 'TQA', 'Senior TQA', 'TL TQA', 'Acting TL TQA', 'Sup TQA', 'Trainer'];
   var RANK = { 'sup tqa': 30, 'tl tqa': 20, 'acting tl tqa': 20, 'senior tqa': 10 };
-  var STATE = { ready: 'Đã đặt mật khẩu', temporary: 'Đang dùng mật khẩu tạm', must_change: 'Chờ đổi mật khẩu', needs_password: 'Chưa có mật khẩu' };
+  var STATE = { ready: 'Đã có mật khẩu', temporary: 'Đang dùng mật khẩu tạm', must_change: 'Chờ đổi mật khẩu', never_used: 'Chưa vào lần nào', needs_password: 'Chưa có mật khẩu' };
   var EMAIL = /^[a-z0-9._%+\-]+@(shopeemobile-external\.com|shopee\.com)$/;
   var me, db, users = [], selected = new Set(), editing = null, issueFor = [];
 

@@ -1,5 +1,13 @@
 # Lịch sử thay đổi
 
+## 2.0.1 · 25/12/2026
+
+- Trang chủ vừa một màn trên laptop màn hình thấp, không còn phải cuộn.
+- Mô tả từng công cụ ở trang chủ gọn trong một dòng.
+- Quản lý tài khoản phân biệt "Chưa có mật khẩu" và "Chưa vào lần nào".
+- Khi mở một công cụ, bạn đồng hành thu nhỏ và nép vào góc, không còn che nút bấm.
+- Form ẩn danh trên điện thoại: Bé Lửa chỉ xuất hiện trong phần hướng dẫn, không còn đè lên chữ.
+
 ## 2.0.0 · 25/12/2026
 
 **Bảo mật**

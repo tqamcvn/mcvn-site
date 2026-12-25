@@ -195,6 +195,6 @@
   });
   window.addEventListener('storage',e => { if(e.key === visibilityKey) applyCompanionVisibility(e.newValue === 'true'); });
   const tourScript = document.createElement('script');
-  tourScript.src = '/assets/interface-tour.js?v=2.0.0';
+  tourScript.src = '/assets/interface-tour.js?v=2.0.1';
   document.body.append(tourScript);
 })();

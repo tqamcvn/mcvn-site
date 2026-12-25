@@ -1,6 +1,6 @@
 # Kiến trúc portal
 
-Cập nhật: 25/12/2026, bản 2.0.0.
+Cập nhật: 25/12/2026, bản 2.0.1.
 
 ```
 Trình duyệt ── GitHub Pages (file tĩnh trong repo này)

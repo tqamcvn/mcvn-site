@@ -23,13 +23,15 @@
   const pet=root.querySelector('.pet'), bubble=root.querySelector('.bubble'), message=root.querySelector('p');
   // Keep the pet's anchor stable when its message opens or grows.
   const moveStyle=document.createElement('style');
-  moveStyle.textContent=':host{width:140px;height:140px}@media(max-width:700px){:host,.pet{width:92px;height:92px}}.pet{touch-action:none;user-select:none;cursor:grab}.pet.dragging{cursor:grabbing;animation:none}.bubble{position:fixed;margin:0;overflow-y:auto;overscroll-behavior:contain}';
+  moveStyle.textContent=':host{width:140px;height:140px}@media(max-width:700px){:host,.pet{width:92px;height:92px}}.pet{touch-action:none;user-select:none;cursor:grab}.pet.dragging{cursor:grabbing;animation:none}.bubble{position:fixed;margin:0;overflow-y:auto;overscroll-behavior:contain}:host([data-tucked]){width:60px;height:60px;right:6px;bottom:6px}:host([data-tucked]) .pet{width:60px;height:60px}';
   root.append(moveStyle);
   pet.title='Kéo để di chuyển · Bấm để trò chuyện · Phím mũi tên để di chuyển';
   pet.setAttribute('aria-label','Đèn nhỏ: bấm để trò chuyện, kéo hoặc dùng phím mũi tên để di chuyển');
   let anchor=null, drag=null, suppressClick=false;
   const compact=window.matchMedia('(max-width:700px)');
-  const size=()=>compact.matches?92:140;
+  // Khi một công cụ đang mở, nhân vật thu nhỏ và nép vào góc để không che nút bấm.
+  let tucked=false;
+  const size=()=>tucked?60:compact.matches?92:140;
   function bounds(){return {width:document.documentElement.clientWidth,height:document.documentElement.clientHeight};}
   function clampPosition(x,y,width,height){return {x:Math.max(0,Math.min(x,Math.max(0,width-size()))),y:Math.max(0,Math.min(y,Math.max(0,height-size())))};}
   function placeBubble(){
@@ -95,6 +97,14 @@
     moveTo(r.left+dx*step,r.top+dy*step);savePosition();
   });
   window.addEventListener('resize',()=>{if(anchor)restorePosition();else placeBubble();});
+  function tuck(){
+    const open=document.body.classList.contains('tool-open');
+    if(open===tucked)return;
+    tucked=open;host.toggleAttribute('data-tucked',open);
+    if(anchor)restorePosition();else placeBubble();
+  }
+  new MutationObserver(tuck).observe(document.body,{attributes:true,attributeFilter:['class']});
+  tuck();
   new ResizeObserver(placeBubble).observe(bubble);
   new MutationObserver(placeBubble).observe(bubble,{attributes:true,attributeFilter:['hidden']});
   const mascots={lantern:'Đèn nhỏ',raccoon:'Gấu mèo',fox:'Cáo nhỏ',sloth:'Bạn lười',bunny:'Thỏ nhỏ',sheep:'Cừu nhỏ',wizard:'Phù thủy',cube:'Robot Cube',pug:'Cún Pug',glasses:'Bạn kính',ballerina:'Ballerina',cap:'Bạn mũ đỏ',kamran:'Kamran',hamster:'Hamster',skater:'Skater'};
