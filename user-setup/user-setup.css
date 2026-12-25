@@ -38,7 +38,7 @@ td { padding: 14px 16px; border-top: 1px solid var(--line); vertical-align: midd
 .off .who strong, .off .avatar { opacity: .55; }
 .tag { display: inline-block; padding: 3px 10px; border-radius: 20px; background: var(--soft); color: var(--muted); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
 .tag.ready { background: var(--ok-soft); color: var(--ok); }
-.tag.temporary, .tag.must_change { background: var(--warn-soft); color: var(--warn); }
+.tag.temporary, .tag.must_change, .tag.never_used { background: var(--warn-soft); color: var(--warn); }
 .tag.needs_password { background: var(--bad-soft); color: var(--bad); }
 .row-actions { display: flex; gap: 8px; justify-content: flex-end; }
 .row-actions button { min-height: 38px; padding: 6px 12px; font-size: 13px; }

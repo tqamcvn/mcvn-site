@@ -114,7 +114,7 @@
   function relay(data) {
     return new Promise(function (resolve) {
       var frame = document.createElement('iframe'), timer;
-      frame.hidden = true; frame.title = 'Gửi báo cáo'; frame.setAttribute('sandbox', 'allow-scripts'); frame.src = 'gui.html?v=2.0.0';
+      frame.hidden = true; frame.title = 'Gửi báo cáo'; frame.setAttribute('sandbox', 'allow-scripts'); frame.src = 'gui.html?v=2.0.1';
       function finish(result) { clearTimeout(timer); window.removeEventListener('message', receive); frame.remove(); resolve(result); }
       function receive(event) {
         if (event.source !== frame.contentWindow || !event.data) return;

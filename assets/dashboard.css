@@ -440,3 +440,14 @@ body.glass-navigation.theme-dark .quote-block { background:rgba(20,30,48,.55); b
 .shortcut-text small.has-news { color: var(--danger); font-weight: 600; }
 .sidebar-logo { gap: 8px; padding-left: 14px; }
 .brand-sub { letter-spacing: -.2px; }
+
+/* Màn hình laptop thấp: trang chủ vừa một màn, không phải cuộn */
+@media (min-width: 701px) and (max-height: 820px) {
+  .hero { gap: 20px; padding: 16px 32px; }
+  .hero-top { gap: 14px; }
+  .hero-avatar { width: 68px; height: 68px; font-size: 24px; }
+  .hero-name { font-size: clamp(26px, 3vw, 38px); margin: 0; }
+  body.glass-navigation .quote-block, .quote-block { padding: 14px 24px; }
+  .home-shortcuts { gap: 14px; margin-top: 4px; }
+  .home-shortcut { min-height: 74px; padding: 13px 18px; }
+}

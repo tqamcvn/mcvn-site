@@ -23,7 +23,7 @@
       reload: 'Tải lại', openNewTab: 'Mở tab mới', openSettings: 'Mở cài đặt tài khoản', logout: 'Đăng xuất', collapse: 'Thu gọn thanh menu', expand: 'Mở rộng thanh menu',
       passwordMismatch: 'Hai ô mật khẩu chưa khớp.', saving: 'Đang lưu…', passwordSaved: 'Đã đổi mật khẩu.', enterName: 'Nhập tên hiển thị.', profileSaved: 'Đã lưu hồ sơ.',
       chooseImage: 'Chọn ảnh PNG, JPG hoặc WebP.', processingImage: 'Đang xử lý ảnh…', avatarSaved: 'Đã cập nhật ảnh đại diện.', imageUnreadable: 'Không đọc được ảnh này. Bạn thử ảnh khác nhé.', saveFailed: 'Chưa lưu được. Kiểm tra mạng rồi thử lại.', unread: ' thông báo Feedback chưa đọc',
-      hintMySpace: 'Ghi chú, bảng vẽ, hẹn giờ tập trung', hintFeedback: 'Báo lỗi hoặc góp ý cho portal', hintForm: 'Kể chuyện chưa ổn, không cần để tên', hintShortlink: 'Rút gọn link, tạo mã QR', hintSettings: 'Ảnh, mật khẩu, giao diện', hintUnread: '{n} thông báo mới dành cho bạn'
+      hintMySpace: 'Ghi chú, bảng vẽ, hẹn giờ', hintFeedback: 'Báo lỗi hoặc góp ý', hintForm: 'Kể, không cần để tên', hintShortlink: 'Rút gọn link, mã QR', hintSettings: 'Ảnh, mật khẩu, giao diện', hintUnread: '{n} thông báo mới'
     },
     en: {
       home: 'Home', tools: 'Tools', userSetup: 'Accounts', anonymousForm: 'Anonymous Form', sendFeedback: 'Send feedback', personalSettings: 'Personal settings',
@@ -36,7 +36,7 @@
       reload: 'Reload', openNewTab: 'Open in new tab', openSettings: 'Open account settings', logout: 'Sign out', collapse: 'Collapse sidebar', expand: 'Expand sidebar',
       passwordMismatch: 'The passwords do not match.', saving: 'Saving…', passwordSaved: 'Password changed.', enterName: 'Enter a display name.', profileSaved: 'Profile saved.',
       chooseImage: 'Choose a PNG, JPG or WebP image.', processingImage: 'Processing image…', avatarSaved: 'Avatar updated.', imageUnreadable: 'This image could not be read. Try another one.', saveFailed: 'Not saved. Check your connection and try again.', unread: ' unread Feedback notifications',
-      hintMySpace: 'Notes, boards, focus timer', hintFeedback: 'Report a bug or share an idea', hintForm: 'Speak up without giving your name', hintShortlink: 'Shorten links, make QR codes', hintSettings: 'Photo, password, appearance', hintUnread: 'New for you: {n}'
+      hintMySpace: 'Notes, boards, timer', hintFeedback: 'Bugs and ideas', hintForm: 'Speak up, no name', hintShortlink: 'Short links, QR codes', hintSettings: 'Photo, password, theme', hintUnread: '{n} new for you'
     }
   };
   function lang() { return read(LANG_KEY) === 'en' ? 'en' : 'vi'; }
@@ -148,7 +148,7 @@
   }
   function openHome() {
     window.TQAPresence.stop();
-    toolView.classList.remove('visible'); load(toolFrame, 'about:blank');
+    toolView.classList.remove('visible'); document.body.classList.remove('tool-open'); load(toolFrame, 'about:blank');
     hero.style.display = ''; syncSpaceSidebar();
   }
   function openTool(item) {
@@ -162,7 +162,7 @@
       toolFrame.style.display = 'block'; toolFrame.title = item.dataset.title; load(toolFrame, new URL(withPreferences(src), location.href).href);
     }
     $('tool-newtab').href = withPreferences(src);
-    toolView.classList.add('visible'); syncSpaceSidebar();
+    toolView.classList.add('visible'); document.body.classList.add('tool-open'); syncSpaceSidebar();
   }
   navItems.forEach(function (el) {
     el.addEventListener('click', function (event) {

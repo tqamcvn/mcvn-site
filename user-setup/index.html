@@ -7,13 +7,13 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Quản lý tài khoản · TQA MCVN</title>
-<link rel="stylesheet" href="/assets/core/core.css?v=2.0.0">
-<link rel="stylesheet" href="user-setup.css?v=2.0.0">
+<link rel="stylesheet" href="/assets/core/core.css?v=2.0.1">
+<link rel="stylesheet" href="user-setup.css?v=2.0.1">
 <script defer src="/assets/vendor/supabase-js-2.121.0.min.js"></script>
-<script defer src="/assets/core/config.js?v=2.0.0"></script>
-<script defer src="/assets/core/session.js?v=2.0.0"></script>
-<script defer src="/assets/tqa-i18n.js?v=2.0.0"></script>
-<script defer src="user-setup.js?v=2.0.0"></script>
+<script defer src="/assets/core/config.js?v=2.0.1"></script>
+<script defer src="/assets/core/session.js?v=2.0.1"></script>
+<script defer src="/assets/tqa-i18n.js?v=2.0.1"></script>
+<script defer src="user-setup.js?v=2.0.1"></script>
 </head>
 <body>
 <main>
@@ -25,7 +25,7 @@
   <section class="toolbar" aria-label="Tìm và lọc">
     <input id="search" type="search" aria-label="Tìm tài khoản" placeholder="Tìm theo tên, email…">
     <select id="role-filter" aria-label="Lọc vai trò"></select>
-    <select id="status-filter" aria-label="Lọc trạng thái"><option value="">Mọi trạng thái</option><option value="on">Đang hoạt động</option><option value="off">Đã tắt</option><option value="needs_password">Chưa có mật khẩu</option><option value="temporary">Đang dùng mật khẩu tạm</option></select>
+    <select id="status-filter" aria-label="Lọc trạng thái"><option value="">Mọi trạng thái</option><option value="on">Đang hoạt động</option><option value="off">Đã tắt</option><option value="needs_password">Chưa có mật khẩu</option><option value="never_used">Chưa vào lần nào</option><option value="temporary">Đang dùng mật khẩu tạm</option></select>
     <button id="refresh" class="secondary" type="button">Làm mới</button>
   </section>
   <p id="message" role="status" aria-live="polite">Đang tải danh sách…</p>
