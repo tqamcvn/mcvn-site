@@ -1,0 +1,8 @@
+.proof { width: min(960px, 100%); }
+#status { color: var(--muted); }
+#items { display: grid; gap: 26px; margin-top: 20px; }
+#items section { display: grid; gap: 10px; }
+#items h2 { font-size: 16px; }
+#items img { display: block; max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+#items p { padding: 18px; border-radius: 13px; background: var(--soft); white-space: pre-wrap; overflow-wrap: anywhere; }
+#items a { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; padding: 8px 18px; border-radius: 12px; background: var(--accent); color: var(--on-accent); font-weight: 600; text-decoration: none; }

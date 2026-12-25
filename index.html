@@ -1,185 +1,28 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<script src="/assets/session-retry.js?v=20261019-1"></script>
-<script src="/assets/internal-login-reset.js?v=20261019-2"></script>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://ytbcydursrpjqnaalhxc.supabase.co; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>TQA MCVN — Đăng nhập</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%E2%9C%A8%3C/text%3E%3C/svg%3E">
-
-<!-- Preconnect tới CDN để rút ngắn bắt tay DNS/TLS -->
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
-
-<!-- Supabase JS (đăng nhập + session) — defer: không chặn hiển thị trang -->
-<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-
-  :root {
-    --white: #ffffff;
-    --gray-50: #f8f9fa;
-    --gray-100: #f1f3f5;
-    --gray-200: #e9ecef;
-    --gray-300: #dee2e6;
-    --gray-500: #adb5bd;
-    --gray-700: #495057;
-    --gray-900: #212529;
-    --accent: #1a73e8;
-    --accent-light: #e8f0fe;
-    --accent-border: #c5d8fc;
-    --accent-dark: #1558b0;
-    --danger: #d93025;
-    --danger-light: #fce8e6;
-    --danger-border: #f6c9c4;
-    --radius: 10px;
-    --shadow-sm: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
-    --shadow-md: 0 4px 16px rgba(0,0,0,0.08), 0 1px 4px rgba(0,0,0,0.04);
-  }
-
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    background: var(--gray-50);
-    min-height: 100vh;
-    display: flex; align-items: center; justify-content: center;
-    padding: 24px;
-  }
-
-  .card {
-    width: 100%; max-width: 380px;
-    background: var(--white); border: 1px solid var(--gray-200);
-    border-radius: 16px; padding: 36px 32px; box-shadow: var(--shadow-md);
-  }
-
-  .card-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 32px; }
-  .logo-mark {
-    width: 38px; height: 38px; border-radius: 9px; background: var(--accent);
-    display: flex; align-items: center; justify-content: center;
-    color: #fff; font-size: 13px; font-weight: 600; letter-spacing: -0.3px; flex-shrink: 0;
-  }
-  .logo-mark { background: var(--accent-light); border: 1px solid var(--accent-border); font-size: 18px; line-height: 1; }
-  .brand-name { font-size: 14px; font-weight: 600; color: var(--gray-900); line-height: 1.3; }
-  .brand-sub { font-size: 11px; color: var(--gray-500); font-weight: 400; }
-  .divider { height: 1px; background: var(--gray-200); margin-bottom: 28px; }
-
-  .card-title { font-size: 20px; font-weight: 600; color: var(--gray-900); margin-bottom: 4px; letter-spacing: -0.3px; }
-  .card-sub { font-size: 13px; color: var(--gray-700); margin-bottom: 20px; line-height: 1.5; }
-
-  .field-label { font-size: 12px; font-weight: 500; color: var(--gray-700); margin-bottom: 6px; display: block; }
-  .email-input {
-    width: 100%; padding: 11px 14px; border: 1.5px solid var(--gray-300);
-    border-radius: var(--radius); font-size: 14px; font-family: inherit;
-    color: var(--gray-900); margin-bottom: 14px;
-    transition: border-color 0.12s, box-shadow 0.12s;
-  }
-  .email-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-light); }
-
-  .primary-btn {
-    display: flex; align-items: center; justify-content: center; gap: 10px;
-    width: 100%; padding: 11px 16px; background: var(--accent);
-    border: 1.5px solid var(--accent); border-radius: var(--radius);
-    font-size: 14px; font-weight: 500; color: #fff; cursor: pointer;
-    transition: background 0.12s; font-family: inherit; box-shadow: var(--shadow-sm);
-  }
-  .primary-btn:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
-  .primary-btn:active { transform: scale(0.99); }
-
-  .alt-row { text-align: center; margin-top: 14px; }
-  .link-btn {
-    background: none; border: none; color: var(--accent); font-size: 12.5px;
-    cursor: pointer; text-decoration: underline; font-family: inherit; padding: 4px;
-  }
-  .link-btn:hover { color: var(--accent-dark); }
-
-  .org-note {
-    margin-top: 16px; padding: 10px 12px; background: var(--accent-light);
-    border: 1px solid var(--accent-border); border-radius: var(--radius);
-    font-size: 12px; color: var(--accent-dark); line-height: 1.6;
-    display: flex; gap: 8px; align-items: flex-start;
-  }
-  .info-icon { width: 14px; height: 14px; margin-top: 1px; flex-shrink: 0; color: var(--accent); }
-
-  .error-note {
-    margin-top: 14px; padding: 10px 12px; background: var(--danger-light);
-    border: 1px solid var(--danger-border); border-radius: var(--radius);
-    font-size: 12px; color: var(--danger); line-height: 1.6; display: none;
-  }
-  .error-note.visible { display: block; }
-
-  .footer-note { margin-top: 24px; text-align: center; font-size: 11px; color: var(--gray-500); }
-
-  .state-panel {
-    display: none; flex-direction: column; align-items: center; gap: 14px;
-    padding: 16px 0; text-align: center;
-  }
-  .state-panel.visible { display: flex; }
-  .spinner {
-    width: 28px; height: 28px; border: 2.5px solid var(--gray-200);
-    border-top-color: var(--accent); border-radius: 50%; animation: spin 0.7s linear infinite;
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .state-label { font-size: 13px; color: var(--gray-700); line-height: 1.6; }
-  .mail-icon {
-    width: 40px; height: 40px; border-radius: 50%; background: var(--accent-light);
-    display: flex; align-items: center; justify-content: center;
-  }
-  .mail-icon svg { width: 22px; height: 22px; color: var(--accent); }
-  #access-error-dialog { position: fixed; inset: 0; margin: auto; width: min(360px, calc(100% - 40px)); max-height: calc(100dvh - 40px); overflow: auto; border: 1px solid var(--gray-200); border-radius: 16px; padding: 28px; color: var(--gray-900); background: var(--white); box-shadow: var(--shadow-md); }
-  #access-error-dialog::backdrop { background: rgba(15, 23, 42, 0.48); }
-  #access-error-dialog h2 { font-size: 20px; margin-bottom: 12px; }
-  #access-error-dialog p { font-size: 14px; line-height: 1.65; margin-bottom: 22px; }
-
-  :root { --scene: #d95750; --scene-ink: #fff5dc; --panel: #11263d; --page: #eeeee5; --button: #d95750; }
-  body { background: var(--page); padding: 40px 24px; }
-  .login-shell { width: min(980px, 100%); display: grid; grid-template-columns: 1fr 1fr; min-height: 620px; border-radius: 14px; overflow: hidden; box-shadow: 0 24px 70px #15243133, 0 3px 12px #15243118; }
-  .welcome { background: var(--scene); color: var(--scene-ink); padding: 38px 40px 28px; display: flex; flex-direction: column; align-items: center; text-align: center; position: relative; }
-  .welcome-brand { font-size: 11px; letter-spacing: 3px; font-weight: 650; }
-  .welcome-copy { margin-top: 58px; max-width: 320px; }
-  .welcome-copy h1 { font-size: clamp(23px, 2.6vw, 30px); line-height: 1.45; font-weight: 500; letter-spacing: -.7px; }
-  .welcome-copy p { font-size: 13px; line-height: 1.8; margin-top: 15px; opacity: .9; }
-  .rocket-art { width: 100%; max-width: 320px; margin: auto 0 8px; min-height: 210px; }
-  .welcome-footer { font-size: 10px; letter-spacing: 2px; opacity: .85; }
-  .card { width: 100%; max-width: none; background: var(--panel); border: 0; border-radius: 0; padding: 46px 48px; box-shadow: none; display: flex; flex-direction: column; justify-content: center; color: #f5f7fb; }
-  .card-brand { margin-bottom: 30px; } .brand-name { color: #f5f7fb; } .brand-sub { color: #bac7d6; }
-  .logo-mark { background: #ffffff0c; border-color: #ffffff22; }
-  .divider { background: #ffffff20; margin-bottom: 30px; }
-  .card-title { color: #fff; font-size: 27px; margin-bottom: 10px; font-weight: 500; }
-  .card-sub { color: #bac7d6; margin-bottom: 30px; }
-  .field-label { color: #e6edf5; font-size: 11px; letter-spacing: 1px; margin-bottom: 8px; }
-  .email-input { background: transparent; color: #fff; border: 0; border-bottom: 1px solid #8192a577; border-radius: 0; padding: 12px 0; margin-bottom: 26px; font-size: 14px; }
-  .email-input::placeholder { color: #a8b8ca; opacity: 1; font-size: 12px; }
-  .email-input:focus { border-color: var(--scene-ink); box-shadow: 0 2px 0 var(--scene-ink); }
-  .primary-btn { background: var(--button); border: 0; color: #fff; border-radius: 24px; padding: 13px 24px; font-weight: 600; }
-  .primary-btn:hover { background: var(--button); filter: brightness(1.12); }
-  .primary-btn:focus-visible, .link-btn:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
-  .link-btn, .link-btn:hover { color: #e3ebf5; text-underline-offset: 4px; }
-  .org-note { color: #bac7d6; background: transparent; border: 0; padding: 0; font-size: 11px; display: block; text-align: center; margin-top: 28px; }
-  .org-note .info-icon { display: none; }
-  .state-label { color: #d5dfeb; }
-  .error-note { background: #542e39; border-color: #a75864; color: #ffe4e6; }
-  #access-error-dialog .primary-btn { background: var(--button); }
-  @media (max-width: 680px) {
-    body { padding: 20px 16px; align-items: flex-start; }
-    .login-shell { grid-template-columns: 1fr; min-height: 0; max-width: 440px; }
-    .welcome { padding: 26px 28px 24px; } .welcome-copy { margin-top: 22px; }
-    .welcome-copy h1 { font-size: 23px; } .welcome-copy p { margin-top: 8px; }
-    .rocket-art { min-height: 0; height: 135px; max-width: 210px; margin: 8px 0 0; }
-    .welcome-footer { display: none; } .card { padding: 30px 28px 34px; }
-    .card-brand { margin-bottom: 20px; } .divider { margin-bottom: 24px; }
-  }
-</style>
-<script src="/assets/tqa-i18n.js" defer></script>
+<link rel="stylesheet" href="/assets/core/core.css?v=2.0.0">
+<link rel="stylesheet" href="/assets/login.css?v=2.0.0">
+<script defer src="/assets/vendor/supabase-js-2.121.0.min.js"></script>
+<script defer src="/assets/core/config.js?v=2.0.0"></script>
+<script defer src="/assets/core/session.js?v=2.0.0"></script>
+<script defer src="/assets/tqa-i18n.js?v=2.0.0"></script>
+<script defer src="/assets/login.js?v=2.0.0"></script>
 </head>
 <body>
-
 <main class="login-shell">
 <section class="welcome" aria-labelledby="welcome-title">
-  <div class="welcome-brand">✧ &nbsp; TEAM QA MCVN</div>
+  <div class="welcome-brand">TEAM QA MCVN</div>
   <div class="welcome-copy">
-    <h1 id="welcome-title">Cùng một team,<br>cùng nhau tỏa sáng.</h1>
-    <p id="welcome-caption">Một chút tập trung, một chút niềm vui.<br>Mình cùng bắt đầu ngày mới nhé!</p>
+    <h1 id="welcome-title">Cùng một team, cùng nhau tỏa sáng.</h1>
+    <p id="welcome-caption">Một chút tập trung, một chút niềm vui. Mình cùng bắt đầu ngày mới nhé!</p>
   </div>
   <svg class="rocket-art" viewBox="0 0 320 250" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <g opacity=".65" stroke-width="1.5"><path d="M44 66l5 5m0-5l-5 5M255 48l5 5m0-5l-5 5M78 125l5 5m0-5l-5 5M254 131l5 5m0-5l-5 5M113 33l4 4m0-4l-4 4M218 85l5 5m0-5l-5 5"/><circle cx="199" cy="23" r="2"/><circle cx="35" cy="151" r="2"/></g>
@@ -187,308 +30,43 @@
     <path d="M141 122c-11 6-17 18-16 33l17-13m37-20c11 6 17 18 16 33l-17-13M150 151v17m20-17v17m-10-23v38" stroke-width="3.5"/>
     <path d="M104 183c0-9 12-12 16-5m-29 14c-6-10-19-9-23-4m148-5c0-9-12-12-16-5m29 14c6-10 19-9 23-4M43 218c65-29 169-29 234 0M24 226l9-4m254 0 9 4"/>
   </svg>
-  <div class="welcome-footer">SMALL STEPS. GREAT TEAM. ✧</div>
 </section>
 <section class="card" aria-label="Đăng nhập Team QA MCVN">
   <div class="card-brand">
     <div class="logo-mark" aria-hidden="true">✨</div>
-    <div>
-      <div class="brand-name">Team QA MCVN</div>
-      <div class="brand-sub">Shopee Vietnam CS</div>
-    </div>
+    <div><div class="brand-name">Team QA MCVN</div><div class="brand-sub">Shopee Vietnam CS</div></div>
   </div>
-
   <div class="divider"></div>
 
-  <!-- Đăng nhập bằng mật khẩu -->
-  <div id="login-form">
-    <div class="card-title">Đăng nhập</div>
-    <div class="card-sub">Đăng nhập bằng email công ty và mật khẩu.</div>
+  <div class="busy" id="busy" role="status"><div class="spinner" aria-hidden="true"></div><div id="busy-label">Đang kiểm tra phiên đăng nhập…</div></div>
 
+  <form id="login-form" novalidate hidden>
+    <h2 class="card-title">Đăng nhập</h2>
+    <p class="card-sub">Dùng email công ty và mật khẩu của bạn.</p>
     <label class="field-label" for="email">Email</label>
-    <input class="email-input" id="email" type="email" inputmode="email"
-           autocomplete="email" placeholder="ten.ban@shopeemobile-external.com" />
-
+    <div class="field"><input class="text-input" id="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="ten.ban@shopeemobile-external.com"></div>
     <label class="field-label" for="password">Mật khẩu</label>
-    <input class="email-input" id="password" type="password"
-           autocomplete="current-password" placeholder="Mật khẩu" />
+    <div class="field has-toggle"><input class="text-input" id="password" type="password" autocomplete="current-password" placeholder="Mật khẩu"><button class="toggle-password" type="button" data-toggle="password" aria-pressed="false">Hiện</button></div>
+    <button class="primary-btn" id="login-btn" type="submit">Đăng nhập</button>
+    <div class="error-note" id="login-error" role="alert"></div>
+    <p class="help-note"><strong>Quên hoặc chưa có mật khẩu?</strong><br>Nhắn MNG QA (TL hoặc Senior) để nhận mật khẩu tạm.</p>
+  </form>
 
-    <button class="primary-btn" id="login-btn">Đăng nhập</button>
-
-
-    <div class="org-note">
-      <svg class="info-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
-      </svg>
-      Đăng nhập bằng <strong>email công ty Shopee</strong> của bạn.
-    </div>
-
-    <div class="error-note" id="error-note"></div>
-  </div>
-
-  <!-- Đặt mật khẩu (lần đầu) -->
-  <div id="setpw-form" style="display:none">
-    <div class="card-title">Đặt mật khẩu</div>
-    <div class="card-sub" id="setpw-sub">Đăng nhập lần đầu thành công! Hãy tạo mật khẩu để lần sau đăng nhập nhanh hơn.</div>
-
-    <label class="field-label" for="np">Mật khẩu mới</label>
-    <input class="email-input" id="np" type="password" autocomplete="new-password" placeholder="Ít nhất 6 ký tự" />
-
-    <label class="field-label" for="np2">Nhập lại mật khẩu</label>
-    <input class="email-input" id="np2" type="password" autocomplete="new-password" placeholder="Nhập lại mật khẩu" />
-
-    <button class="primary-btn" id="savepw-btn">Lưu mật khẩu &amp; vào hệ thống</button>
-    <div class="error-note" id="setpw-error"></div>
-  </div>
-
-  <div class="state-panel" id="loading-state">
-    <div class="spinner"></div>
-    <div class="state-label" id="loading-label">Đang xử lý...</div>
-  </div>
-
-  <div class="state-panel" id="sent-state">
-    <div class="mail-icon">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-    </div>
-    <div class="state-label" id="sent-label">Đã gửi link đăng nhập! Mở email và bấm vào liên kết.</div>
-  </div>
-
-  <div class="state-panel" id="success-state">
-    <div class="spinner"></div>
-    <div class="state-label">Đã đăng nhập. Đang chuyển tới dashboard...</div>
-  </div>
+  <form id="password-form" novalidate hidden>
+    <h2 class="card-title">Đặt mật khẩu riêng</h2>
+    <p class="card-sub">Bạn đang dùng mật khẩu được cấp sẵn. Đặt mật khẩu của riêng bạn để vào portal.</p>
+    <input id="password-user" type="email" autocomplete="username" hidden>
+    <label class="field-label" for="new-password">Mật khẩu mới</label>
+    <div class="field has-toggle"><input class="text-input" id="new-password" type="password" autocomplete="new-password" placeholder="Mật khẩu mới" aria-describedby="password-rules"><button class="toggle-password" type="button" data-toggle="new-password" aria-pressed="false">Hiện</button></div>
+    <ul class="rules" id="password-rules"><li data-rule="length">Ít nhất 8 ký tự</li><li data-rule="mix">Có cả chữ và số</li></ul>
+    <label class="field-label" for="confirm-password">Nhập lại mật khẩu</label>
+    <div class="field"><input class="text-input" id="confirm-password" type="password" autocomplete="new-password" placeholder="Nhập lại mật khẩu"></div>
+    <button class="primary-btn" id="password-btn" type="submit">Lưu và vào portal</button>
+    <div class="error-note" id="password-error" role="alert"></div>
+    <p class="help-note"><button class="text-btn" id="password-cancel" type="button">Đăng nhập bằng tài khoản khác</button></p>
+  </form>
+  <noscript><p class="error-note">Trình duyệt đang tắt JavaScript nên chưa đăng nhập được. Bạn bật JavaScript rồi tải lại trang.</p></noscript>
 </section>
 </main>
-
-<script>
-(function () {
-  const palettes = [
-    ['#d95750','#fff5dc','#11263d','#eeeee5','#cf4842'],
-    ['#39776b','#f5f0d8','#142f35','#e8ede5','#287465'],
-    ['#8065a4','#fff3df','#26243e','#eeeaf0','#785794'],
-    ['#b75c42','#fff5de','#262d3b','#f2ece2','#b4553c'],
-    ['#416d9d','#f5f1d9','#172b44','#e9edf2','#3e6c9f'],
-    ['#9c576f','#fff1df','#302638','#f2e9e9','#a14e6b']
-  ];
-  const messages = [
-    ['Cùng một team, cùng nhau tỏa sáng.', 'Một chút tập trung, một chút niềm vui. Mình cùng bắt đầu ngày mới nhé!'],
-    ['Sẵn sàng cất cánh cùng team chưa?', 'Thắt dây an toàn, mang theo nụ cười. Hôm nay mình cùng làm thật tốt nhé!'],
-    ['Việc khó có team. Ngày vui có bạn.', 'Thêm một người đồng đội, thêm một lý do để hôm nay thật tuyệt.'],
-    ['Một chút chỉn chu. Một ngày rực rỡ.', 'Từng chi tiết nhỏ làm nên trải nghiệm lớn. Cùng nhau chăm chút nhé!'],
-    ['Chào đồng đội, lên chuyến thôi!', 'Hành trình hôm nay sẽ vui hơn khi có bạn. Team mình cùng tiến nhé!'],
-    ['Mang năng lượng tốt, đón điều thật vui.', 'Hít thở một chút, mỉm cười một chút. Bạn đã sẵn sàng rồi đó!'],
-    ['Mỗi ngày một bước, cả team tiến xa.', 'Không cần hoàn hảo ngay. Chỉ cần mình cùng nhau tốt hơn mỗi ngày.'],
-    ['Cà phê đã có. Đồng đội đã đây.', 'Nạp một chút năng lượng, thêm một chút yêu nghề. Bắt đầu thôi nào!']
-  ];
-  const palette = palettes[Math.floor(Math.random() * palettes.length)];
-  ['--scene','--scene-ink','--panel','--page','--button'].forEach((key, i) => document.documentElement.style.setProperty(key, palette[i]));
-  const message = messages[Math.floor(Math.random() * messages.length)];
-  document.getElementById('welcome-title').textContent = message[0];
-  document.getElementById('welcome-caption').textContent = message[1];
-})();
-</script>
-
-<script>
-/* ================================================================= *
- *  CẤU HÌNH                                                          *
- * ================================================================= */
-const SUPABASE_URL = 'https://ytbcydursrpjqnaalhxc.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl0YmN5ZHVyc3JwanFuYWFsaHhjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYwOTY1NjAsImV4cCI6MjEwMTY3MjU2MH0.Xuyiz-gRxochNWbHky_diYbQAnHtEfCODKUxO4cUjuo';
-const ALLOWED_DOMAINS = ['shopeemobile-external.com', 'shopee.com'];
-
-/* ================================================================= */
-const $ = (id) => document.getElementById(id);
-let sb; // khởi tạo trong init() sau khi supabase-js (defer) đã tải xong
-
-const PANELS = ['login-form', 'setpw-form', 'loading-state', 'sent-state', 'success-state'];
-function show(id) {
-  PANELS.forEach(p => { $(p).classList.remove('visible'); $(p).style.display = 'none'; });
-  $(id).style.display = (id === 'login-form' || id === 'setpw-form') ? 'block' : 'flex';
-}
-function err(elId, msg) { const el = $(elId); el.textContent = msg; el.classList.add('visible'); }
-function clearErr(elId) { $(elId).classList.remove('visible'); }
-function domainOf(email) { return (email || '').split('@')[1]?.toLowerCase() || ''; }
-
-function readUrlError() {
-  const h = new URLSearchParams(location.hash.replace(/^#/, ''));
-  const q = new URLSearchParams(location.search);
-  const desc = h.get('error_description') || q.get('error_description') || h.get('error') || q.get('error');
-  return desc ? decodeURIComponent(desc.replace(/\+/g, ' ')) : '';
-}
-
-// Capture the callback before Supabase can automatically consume URL tokens.
-const emailCallbackQuery = new URLSearchParams(location.search);
-const emailCallbackHash = new URLSearchParams(location.hash.replace(/^#/, ''));
-const hasEmailCallback = ['access_token', 'refresh_token', 'code', 'token_hash', 'type', 'error', 'error_code', 'error_description']
-  .some(key => emailCallbackQuery.has(key) || emailCallbackHash.has(key));
-const blockedLegacyEmailLink = hasEmailCallback && emailCallbackQuery.get('email_link') !== '20261015-v2';
-if (blockedLegacyEmailLink) history.replaceState(null, '', location.pathname);
-
-const ACCESS_ERROR_MESSAGE = 'Úi, có lỗi xảy ra rồi! Bạn liên hệ team TQA để được hỗ trợ nhé.';
-async function showAccessError() {
-  try { await sb.auth.signOut({ scope: 'local' }); } catch (e) {}
-  show('login-form');
-  clearErr('error-note');
-  const dialog = $('access-error-dialog');
-  $('access-error-message').textContent = 'Bạn liên hệ team TQA để được hỗ trợ nhé.';
-  if (!dialog.open) dialog.showModal();
-}
-
-// Kiểm tra quyền trước cả đặt mật khẩu và chuyển dashboard.
-async function afterSession(session) {
-  if (!session) { show('login-form'); return; }
-  const email = (session.user.email || '').toLowerCase();
-  if (!ALLOWED_DOMAINS.includes(domainOf(email))) {
-    await sb.auth.signOut({ scope: 'local' });
-    show('login-form');
-    err('error-note', 'Tài khoản ' + email + ' không được phép.');
-    return;
-  }
-  try {
-    const { data, error } = await sb.from('app_users')
-      .select('active').eq('email', email).maybeSingle();
-    if (error) throw error;
-    if (!data || data.active !== true) {
-      await showAccessError();
-      return;
-    }
-  } catch (e) {
-    window.TQASessionRetry();
-    return;
-  }
-  const passwordSet = session.user.user_metadata && session.user.user_metadata.password_set === true;
-  if (passwordSet) {
-    show('success-state');
-    setTimeout(() => location.replace('dashboard.html?v=20261009-settings-1'), 500);
-  } else {
-    show('setpw-form');       // lần đầu -> bắt đặt mật khẩu
-  }
-}
-
-// Đăng nhập bằng mật khẩu
-async function passwordLogin() {
-  clearErr('error-note');
-  const email = ($('email').value || '').trim().toLowerCase();
-  const password = $('password').value || '';
-  if (!email || email.indexOf('@') < 0) { err('error-note', 'Vui lòng nhập email hợp lệ.'); return; }
-  if (!password) { err('error-note', 'Vui lòng nhập mật khẩu.'); return; }
-
-  $('loading-label').textContent = 'Đang đăng nhập...';
-  show('loading-state');
-  const { data: allowed, error: accessError } = await sb.rpc('login_recovery_allowed', { p_email: email });
-  if (accessError || allowed !== true) { await showAccessError(); return; }
-  const { data, error } = await sb.auth.signInWithPassword({ email, password });
-  if (error) {
-    show('login-form');
-    err('error-note', 'Sai email hoặc mật khẩu. Nếu quên mật khẩu, bấm "Quên mật khẩu?" bên dưới.');
-    return;
-  }
-  await afterSession(data.session);
-}
-
-// Gửi link đăng nhập qua email (lần đầu / quên mật khẩu)
-async function sendMagicLink() {
-  clearErr('error-note');
-  const email = ($('email').value || '').trim().toLowerCase();
-  if (!email || email.indexOf('@') < 0) { err('error-note', 'Nhập email của bạn vào ô Email trước đã.'); return; }
-  if (!ALLOWED_DOMAINS.includes(domainOf(email))) {
-    err('error-note', 'Email phải thuộc @' + ALLOWED_DOMAINS.join(' hoặc @') + '.');
-    return;
-  }
-  $('loading-label').textContent = 'Đang gửi link...';
-  show('loading-state');
-  // Kiểm tra danh sách được cấp quyền cho cả hai domain trước khi gửi email.
-  const { data: allowed, error: accessError } = await sb.rpc('login_recovery_allowed', { p_email: email });
-  if (accessError || allowed !== true) {
-    await showAccessError();
-    return;
-  }
-  const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: window.location.origin + '/?email_link=20261015-v2' } });
-  if (error) {
-    show('login-form');
-    const m = (error.message || '').toLowerCase();
-    if (m.includes('cap quyen') || m.includes('not allowed') || m.includes('database error')) {
-      err('error-note', 'Email này chưa được cấp quyền truy cập. Vui lòng liên hệ team TQA để được thêm.');
-    } else {
-      err('error-note', 'Không gửi được link: ' + error.message);
-    }
-    return;
-  }
-  $('sent-label').textContent = 'Đã gửi link đăng nhập tới ' + email + '. Mở email và bấm vào liên kết.';
-  show('sent-state');
-}
-
-// Lưu mật khẩu lần đầu
-async function savePassword() {
-  clearErr('setpw-error');
-  const p1 = $('np').value || '', p2 = $('np2').value || '';
-  if (p1.length < 6) { err('setpw-error', 'Mật khẩu cần ít nhất 6 ký tự.'); return; }
-  if (p1 !== p2) { err('setpw-error', 'Hai ô mật khẩu chưa khớp.'); return; }
-
-  $('loading-label').textContent = 'Đang lưu...';
-  show('loading-state');
-  const { error } = await sb.auth.updateUser({ password: p1, data: { password_set: true } });
-  if (error) {
-    show('setpw-form');
-    err('setpw-error', 'Không lưu được: ' + error.message);
-    return;
-  }
-  const { data: { session } } = await sb.auth.getSession();
-  await afterSession(session);
-}
-
-// supabase-js được nạp bằng defer nên đã sẵn sàng trước khi DOMContentLoaded chạy.
-function loginClient() {
-  if (!sb) {
-    if (!window.supabase || !window.supabase.createClient) throw new Error('Chưa tải được dịch vụ đăng nhập. Tải lại trang để thử lại.');
-    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: !blockedLegacyEmailLink } });
-  }
-  return sb;
-}
-async function runLoginAction(action, panel, errorId) {
-  try { loginClient(); await action(); }
-  catch (error) { show(panel); err(errorId, 'Không kết nối được dịch vụ đăng nhập. '+(error.message||'Vui lòng thử lại.')); }
-}
-document.addEventListener('DOMContentLoaded', async function init() {
-  const login = () => runLoginAction(passwordLogin, 'login-form', 'error-note');
-  const save = () => runLoginAction(savePassword, 'setpw-form', 'setpw-error');
-  $('login-btn').addEventListener('click', login);
-  $('savepw-btn').addEventListener('click', save);
-  $('password').addEventListener('keydown', (e) => { if (e.key === 'Enter') login(); });
-  $('np2').addEventListener('keydown', (e) => { if (e.key === 'Enter') save(); });
-
-  if (blockedLegacyEmailLink || new URLSearchParams(location.search).get('access') === 'error') {
-    loginClient();
-    await showAccessError();
-    history.replaceState(null, '', location.pathname);
-    return;
-  }
-
-  const urlErr = readUrlError();
-  if (urlErr) {
-    // Link cũ/hết hạn phải dừng ngay, kể cả trình duyệt còn session.
-    history.replaceState(null, '', location.pathname);
-    loginClient();
-    await showAccessError();
-    return;
-  }
-
-  try {
-    const { data, error } = await loginClient().auth.getSession();
-    if (error) throw error;
-    if (data && data.session) { await afterSession(data.session); }
-    else { show('login-form'); }
-  } catch (error) {
-    show('login-form');
-    err('error-note', 'Không kiểm tra được phiên đăng nhập. '+(error.message||'Vui lòng thử lại.'));
-  }
-});
-</script>
-
-<dialog id="access-error-dialog" aria-labelledby="access-error-title" aria-describedby="access-error-message">
-  <h2 id="access-error-title">Úi, có lỗi xảy ra rồi!</h2>
-  <p id="access-error-message"></p>
-  <form method="dialog"><button class="primary-btn" autofocus>Đã hiểu</button></form>
-</dialog>
 </body>
 </html>

@@ -1,6 +1,6 @@
 'use strict';
 const $ = id => document.getElementById(id);
-const db = window.supabase.createClient(feedbackConfig.url, feedbackConfig.key);
+let db; // gán sau khi biết người dùng có quyền
 let user, rows = [], votes = [], files = [], timer, draftKey, sending = false, draftId;
 let people = new Map(), isManager = false, selectedFeedback = null, detailVersion = 0, imageVersion = 0;
 let replyFiles = [], replySending = false;
@@ -39,7 +39,9 @@ async function downloadReplyFile(file,button){
   }catch{$('detail-error').textContent='Không tải được file. Vui lòng thử lại.';}
   finally{button.disabled=false;}
 }
-document.body.classList.toggle('dark', new URLSearchParams(location.search).get('theme') === 'dark');
+function applyTheme(theme) { document.body.classList.toggle('dark', theme === 'dark'); }
+applyTheme(new URLSearchParams(location.search).get('theme'));
+window.addEventListener('message', event => { if (event.origin === location.origin && event.data?.type === 'tqa-theme') applyTheme(event.data.theme); });
 function message(text) { $('notice').textContent = text; }
 function node(tag, text, cls) { const el = document.createElement(tag); el.textContent = text; if (cls) el.className = cls; return el; }
 function draft() { return {id:draftId,title:$('title').value,body:$('body').mentionValue?.serialize()||$('body').value,kind:document.querySelector('[name=kind]:checked').value,files:files.map(f=>f.name)}; }
@@ -170,9 +172,9 @@ $('reply-form').onsubmit=async e=>{
   }
 };
 async function load(){
-  const [a,b,p,m]=await Promise.all([db.from('feedback').select('*').order('created_at',{ascending:false}),db.from('feedback_votes').select('*'),db.rpc('feedback_people'),db.rpc('feedback_is_manager')]);
-  if(a.error||b.error||p.error||m.error)throw a.error||b.error||p.error||m.error;
-  rows=a.data;votes=b.data;people=new Map(p.data.map(p=>[p.id,p]));isManager=m.data===true;message('');render();await loadNotifications();
+  const [a,b,p]=await Promise.all([db.from('feedback').select('*').order('created_at',{ascending:false}),db.from('feedback_votes').select('*'),db.rpc('feedback_people')]);
+  if(a.error||b.error||p.error)throw a.error||b.error||p.error;
+  rows=a.data;votes=b.data;people=new Map(p.data.map(p=>[p.id,p]));message('');render();await loadNotifications();
 }
 let previewUrls=[];
 function renderFiles(){
@@ -224,7 +226,13 @@ $('form').onsubmit=async e=>{
   }catch{$('form-error').textContent='Chưa gửi được phản hồi. Nội dung và bản nháp vẫn được giữ lại. Vui lòng thử lại.';}
   finally{sending=false;Array.from($('form').elements).forEach(el=>el.disabled=false);$('submit').textContent='Gửi phản hồi';}
 };
-(async()=>{try{const {data,error}=await db.auth.getUser();if(error||!data.user){message('Vui lòng đăng nhập dashboard để xem và gửi phản hồi.');$('list').replaceChildren();return;}user=data.user;await setupFeedbackMentions(db);draftKey='tqa.feedback.draft.v1.'+user.id;draftId=crypto.randomUUID();restore();$('write').disabled=false;await load();}catch{message('Không tải được feedback. Kiểm tra kết nối hoặc cấu hình dữ liệu.');$('list').replaceChildren();}})();
+document.addEventListener('DOMContentLoaded',async()=>{
+  const me=await window.TQA.guard();if(!me)return;
+  try{
+    db=window.TQA.client();user={id:me.id};isManager=me.is_manager;
+    await setupFeedbackMentions(db);draftKey='tqa.feedback.draft.v1.'+user.id;draftId=crypto.randomUUID();restore();$('write').disabled=false;await load();
+  }catch{message('Chưa tải được danh sách phản hồi. Kiểm tra mạng rồi bấm Tải lại.');$('list').replaceChildren();}
+});
 
 function renderTask(r){
   $('task-progress').hidden=!isManager;

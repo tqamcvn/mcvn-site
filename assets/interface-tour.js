@@ -70,14 +70,7 @@
   document.addEventListener('scroll',position,true);
   window.addEventListener('resize',position);
   let seen = false; try { seen = localStorage.getItem(key) === 'done'; } catch (_) {}
-  if (!seen) {
-    const ready = new MutationObserver(check);
-    function check() {
-      if (getComputedStyle(document.body).visibility !== 'visible') return;
-      ready.disconnect(); start();
-    }
-    ready.observe(document.head,{childList:true});
-    ready.observe(document.body,{attributes:true,attributeFilter:['style','class']});
-    check();
-  }
+  // Chỉ bắt đầu khi trang đã mở khóa và không còn hộp thoại nào đang chờ, để người mới không bị chồng 2 lớp.
+  const begin = () => { if (!document.querySelector('dialog[open]')) start(); };
+  if (!seen) { if (document.documentElement.dataset.tqaReady) begin(); else window.addEventListener('tqa:ready', begin, { once: true }); }
 })();
