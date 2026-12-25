@@ -1,0 +1,27 @@
+name: Áp dụng bản 2.0.0 vào nhánh
+# Dùng một lần để giải nén bản mới vào nhánh. Xóa file này trước khi merge.
+on:
+  push:
+    branches: [release-2.0.0]
+    paths: [release.zip]
+permissions:
+  contents: write
+jobs:
+  ap-dung:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Kiểm tra gói, giải nén, xóa file cũ
+        run: |
+          set -euo pipefail
+          echo "7ee335cbe6b8ab4ea2309e1ba2311d44c8c53dee2842fbb8f2f3be6ea6852eba  release.zip" | sha256sum -c -
+          unzip -qo release.zip
+          xargs -d '\n' git rm -q --ignore-unmatch -- < .xoa.txt
+          rm -f .xoa.txt
+          git rm -q --cached release.zip
+          rm -f release.zip
+          git add -A
+          git config user.name "TQA MCVN"
+          git config user.email "noreply@teamqamcvn.com"
+          git commit -m "Bản 2.0.0: siết bảo mật, gom nền móng, gỡ báo cáo cũ"
+          git push
